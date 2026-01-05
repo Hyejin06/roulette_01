@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>이름 룰렛</title>
+    <style>
+        :root {
+            --bg1: #0b0f1a;
+            --bg2: #111827;
+            --card: #0f172a;
+            --card2: #0b1226;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --accent: #ff4d4d;
+            --accent2: #ff7a59;
+            --good: #22c55e;
+            --ring: rgba(255, 77, 77, .35);
+        }
+
+        * { box-sizing: border-box }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+            color: var(--text);
+            background:
+                radial-gradient(1200px 600px at 20% 10%, rgba(255, 77, 77, .18), transparent 55%),
+                radial-gradient(900px 500px at 90% 30%, rgba(255, 122, 89, .14), transparent 55%),
+                linear-gradient(180deg, var(--bg1), var(--bg2));
+            padding: 24px;
+        }
+
+        .box {
+            width: min(520px, 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            padding: 18px 18px 12px;
+            background: linear-gradient(180deg, rgba(255, 77, 77, .12), transparent);
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: -.2px;
+        }
+
+        .content {
+            padding: 16px 18px 18px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, .75), rgba(11, 18, 38, .75));
+        }
+
+        .add-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .input {
+            flex: 1;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .10);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 12px 12px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .input:focus {
+            border-color: rgba(255, 77, 77, .55);
+            box-shadow: 0 0 0 4px var(--ring);
+        }
+
+        .icon-btn {
+            width: 46px;
+            min-width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .10);
+            background: linear-gradient(180deg, rgba(255, 77, 77, .95), rgba(255, 122, 89, .95));
+            color: white;
+            cursor: pointer;
+            font-size: 22px;
+            display: grid;
+            place-items: center;
+            transition: transform .08s ease;
+        }
+
+        .icon-btn:active { transform: scale(.98); }
+
+        .icon-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            filter: saturate(.5);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, .14);
+            background: rgba(0, 0, 0, .12);
+            min-height: 54px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid rgba(255, 255, 255, .10);
+            font-size: 13px;
+        }
+
+        .chip button {
+            border: none;
+            background: rgba(255, 255, 255, .10);
+            color: var(--text);
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            cursor: pointer;
+            line-height: 20px;
+            padding: 0;
+        }
+
+        .chip button:hover { background: rgba(255, 255, 255, .18); }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            padding: 12px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .10);
+            cursor: pointer;
+            font-size: 15px;
+            color: var(--text);
+            background: rgba(255, 255, 255, .06);
+            transition: transform .08s ease, opacity .2s ease;
+        }
+
+        .btn:active { transform: scale(.99); }
+
+        .btn.primary {
+            background: linear-gradient(180deg, rgba(255, 77, 77, .95), rgba(255, 122, 89, .95));
+            border-color: rgba(255, 77, 77, .40);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .10);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .result .label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .result .value {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.2px;
+        }
+
+        .badge {
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(0, 0, 0, .18);
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .badge.good {
+            color: white;
+            background: rgba(34, 197, 94, .15);
+            border-color: rgba(34, 197, 94, .35);
+        }
+
+        .spinning .value { animation: flicker .12s linear infinite; }
+
+        @keyframes flicker {
+            0% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(-1px); opacity: .85; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+        <div class="header">
+            <h2 class="title">🎯 이름 룰렛</h2>
+        </div>
+
+        <div class="content">
+            <div class="chips" id="chips" aria-label="이름 목록"></div>
+
+            <div class="add-row">
+                <input class="input" id="nameInput" placeholder="이름 입력 후 Enter 또는 ＋" />
+                <button class="icon-btn" id="addBtn" title="추가">＋</button>
+            </div>
+
+            <div class="actions">
+                <button class="btn primary" id="spinBtn">룰렛 돌리기</button>
+                <button class="btn" id="clearBtn">전체 삭제</button>
+            </div>
+
+            <div class="result" id="resultBox">
+                <div>
+                    <div class="label">결과</div>
+                    <div class="value" id="result">-</div>
+                </div>
+                <div class="badge" id="badge">대기중</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chipsEl = document.getElementById("chips");
+        const nameInput = document.getElementById("nameInput");
+        const addBtn = document.getElementById("addBtn");
+        const spinBtn = document.getElementById("spinBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const resultEl = document.getElementById("result");
+        const resultBox = document.getElementById("resultBox");
+        const badgeEl = document.getElementById("badge");
+
+        let names = [];
+        let spinning = false;
+
+        function sanitize(s) { return String(s).trim(); }
+
+        function parseMany(text) {
+            return text.split(/[,]+/).map(sanitize).filter(Boolean);
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function render() {
+            chipsEl.innerHTML = "";
+
+            if (names.length === 0) {
+                const empty = document.createElement("div");
+                empty.style.color = "rgba(156,163,175,.9)";
+                empty.style.fontSize = "13px";
+                empty.textContent = "아직 이름이 없어요. 아래에서 추가해 주세요.";
+                chipsEl.appendChild(empty);
+            } else {
+                names.forEach((n, idx) => {
+                    const chip = document.createElement("span");
+                    chip.className = "chip";
+                    chip.innerHTML = `
+                      <span>${escapeHtml(n)}</span>
+                      <button type="button" aria-label="${n} 삭제" title="삭제">×</button>
+                    `;
+                    chip.querySelector("button").addEventListener("click", () => {
+                        names.splice(idx, 1);
+                        render();
+                        updateButtons();
+                    });
+                    chipsEl.appendChild(chip);
+                });
+            }
+        }
+
+        function updateButtons() {
+            spinBtn.disabled = names.length < 2 || spinning;
+            clearBtn.disabled = names.length === 0 || spinning;
+            addBtn.disabled = spinning;
+            nameInput.disabled = spinning;
+        }
+
+        function setStatus(text, good = false) {
+            badgeEl.textContent = text;
+            badgeEl.className = "badge" + (good ? " good" : "");
+        }
+
+        function addNamesFromInput() {
+            const raw = sanitize(nameInput.value);
+            if (!raw) return;
+
+            const items = parseMany(raw);
+
+            items.forEach(item => {
+                if (item && !names.includes(item)) names.push(item);
+            });
+
+            nameInput.value = "";
+            render();
+            updateButtons();
+        }
+
+        addBtn.addEventListener("click", addNamesFromInput);
+        nameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                addNamesFromInput();
+            }
+        });
+
+        clearBtn.addEventListener("click", () => {
+            names = [];
+            resultEl.textContent = "-";
+            setStatus("대기중");
+            render();
+            updateButtons();
+        });
+
+        spinBtn.addEventListener("click", () => {
+            if (names.length < 2) {
+                alert("이름을 2개 이상 추가하세요!");
+                return;
+            }
+
+            spinning = true;
+            resultBox.classList.add("spinning");
+            setStatus("돌리는 중…");
+            updateButtons();
+
+            let count = Math.floor(Math.random() * 22) + 28;
+            let current = "-";
+
+            const interval = setInterval(() => {
+                current = names[Math.floor(Math.random() * names.length)];
+                resultEl.textContent = current;
+
+                count--;
+                if (count <= 0) {
+                    clearInterval(interval);
+                    spinning = false;
+                    resultBox.classList.remove("spinning");
+                    resultEl.textContent = "🎉 " + current;
+                    setStatus("당첨", true);
+                    updateButtons();
+                }
+            }, 90);
+        });
+
+        render();
+        updateButtons();
+    </script>
+
+</body>
+</html>
